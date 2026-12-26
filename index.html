@@ -1,283 +1,1842 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MoZ</title>
-  <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+  <meta name="description" content="MoZ Land — hand-drawn sky portfolio featuring interactive web work, interface design, MoZ, and the fluffy purple bird.">
+  <meta name="theme-color" content="#d8eefc">
+  <title>MoZ Land</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d8eefc'/%3E%3Cpath d='M9 22c7 2 13-3 14-12 0-1-1-1-2 0-2 5-6 9-12 11z' fill='%23f5d04a' stroke='%2333414e' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     @font-face {
       font-family: 'My Ugly Handwriting';
       src: url('MHW.otf') format('opentype');
-      font-weight: normal;
+      font-weight: 400;
       font-style: normal;
       font-display: swap;
     }
-    * {
+
+    :root {
+      /* Authentic MoZ Land sky world (flat, crisp, zero slop) */
+      --sky-base: #e2f2fc;
+      --sky-mid: #cfe8f8;
+      --paper: #fcfefe;
+      --paper-alt: #eef6fc;
+      --ink: #33414e;
+      --ink-secondary: #536475;
+      --ink-muted: #6b7c8c;
+      --pencil: rgba(51, 65, 78, 0.16);
+      --pencil-strong: rgba(51, 65, 78, 0.28);
+      --accent: #315f85;
+
+      /* Type */
+      --font-hand: 'My Ugly Handwriting', 'DM Sans', sans-serif;
+      --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+      /* Consistent radii on 4px grid */
+      --r-tag: 6px;
+      --r-control: 8px;
+      --r-card: 16px;
+      --r-inner: 8px;
+
+      /* Single easing curve, subtle depth */
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --t-fast: 150ms;
+      --t-med: 240ms;
+      --t-enter: 400ms;
+      --shadow-sm: 0 2px 6px rgba(51, 65, 78, 0.06);
+
+      --container: 1080px;
+    }
+
+    *, *::before, *::after {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
     }
 
+    html {
+      scroll-behavior: smooth;
+      background: var(--sky-base);
+    }
+
     body {
-      font-family: 'Tahoma', sans-serif;
-      overflow-x: hidden;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--ink);
+      background: linear-gradient(180deg, #ebf6fd 0%, var(--sky-base) 28%, var(--sky-mid) 58%, var(--sky-base) 85%, #edf7fd 100%);
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .container {
-      height: 300vh;
-      position: relative;
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
 
-    .background-image {
+    /* Full-bleed hand-drawn cloud layers (seamless, static, no parallax jitter) */
+    .cloud-world {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100vh;
-      background-size: cover;
-      background-position: center;
-      z-index: -1;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
     }
 
-    .animated-element {
-      position: fixed;
-      top: -300px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 400px;
-      height: 400px;
-      background-image: url('1.png');
-      background-size: contain;
-      background-position: center;
-      background-repeat: no-repeat;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      z-index: 10;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2rem;
-      color: white;
-      opacity: 0;
-    }
-
-    .animated-element:hover {
-      transform: translateX(-50%) scale(1.1);
-      filter: drop-shadow(0 15px 40px rgba(0,0,0,0.4));
-    }
-
-    .bird-element {
-      position: fixed;
-      top: -200px;
-      left: 50%;
-      width: 120px;
-      height: 120px;
-      background-image: url('4.png');
-      background-size: contain;
-      background-position: center;
-      background-repeat: no-repeat;
-      cursor: pointer;
-      transition: opacity 0.3s ease;
-      z-index: 11;
-      opacity: 0;
-      animation: fly 3s ease-in-out infinite;
-    }
-
-    @keyframes fly {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      25% { transform: translateY(-5px) rotate(2deg); }
-      50% { transform: translateY(0px) rotate(0deg); }
-      75% { transform: translateY(-3px) rotate(-2deg); }
-    }
-
-    .scroll-indicator {
-      position: fixed;
-      bottom: 30px;
-      left: 50%;
-      transform: translateX(-50%);
-      color: #686868;
-      font-size: 1.2rem;
-      animation: bounce 2s infinite;
-      z-index: 5;
-    }
-
-    @keyframes bounce {
-      0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
-      40% { transform: translateX(-50%) translateY(-10px); }
-      60% { transform: translateX(-50%) translateY(-5px); }
-    }
-
-    .section {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 50px 20px;
-      position: relative;
-    }
-
-    .section-image {
+    .cloud-band {
       position: absolute;
-      top: 0;
       left: 0;
-      width: 100%;
+      right: 0;
       height: 100%;
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
-      opacity: 0.3;
-      z-index: 1;
-      mask: linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%);
-      -webkit-mask: linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
     }
 
-    .section1-image { background-image: url('2.png'); }
-    .section2-image { background-image: url('3.png'); }
-    .section3-image { background-image: url('2.png'); }
+    .cloud-band--top {
+      background-image: url('2.png');
+      opacity: 0.30;
+    }
 
-    .welcome-text {
+    .cloud-band--alt {
+      background-image: url('3.png');
+      opacity: 0.20;
+      transform: scaleX(-1);
+    }
+
+    /* Hero empty slot (reserves open sky space for living MoZ) */
+    .hero-sky-slot {
+      position: relative;
+      min-height: 380px;
+    }
+
+    /* Fixed living MoZ & Purple Bird stage (continuous smooth lerp, zero snaps) */
+    .living-sky-stage {
       position: fixed;
-      top: 50%;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .moz-live {
+      position: fixed;
       left: 50%;
-      transform: translate(-50%, -50%);
-      z-index: 20;
-      text-align: center;
-      color: #686868;
+      top: 50%;
+      width: clamp(220px, 26vw, 330px);
+      aspect-ratio: 979 / 1065;
+      transform: translate3d(-50%, -50%, 0);
+      background: transparent;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      pointer-events: auto;
+      will-change: transform, opacity;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .moz-live-float {
+      display: block;
+      width: 100%;
+      height: 100%;
+      animation: mozGentleFloat 4.6s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    .moz-live img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+      transition: transform 260ms var(--ease);
+    }
+
+    .moz-live:hover img {
+      transform: scale(1.04);
+    }
+
+    .moz-live.is-blessing img {
+      animation: mozJoyHop 480ms var(--ease);
+    }
+
+    @keyframes mozGentleFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-9px) rotate(1deg); }
+    }
+
+    @keyframes mozJoyHop {
+      0% { transform: scale(1) translateY(0); }
+      35% { transform: scale(1.08) translateY(-14px) rotate(-3deg); }
+      70% { transform: scale(0.98) translateY(-2px) rotate(2deg); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    .bird-live {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      width: clamp(64px, 7.2vw, 90px);
+      aspect-ratio: 435 / 437;
+      transform: translate3d(-50%, -50%, 0);
+      background: transparent;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      pointer-events: auto;
+      will-change: transform, opacity;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .bird-live-float {
+      display: block;
+      width: 100%;
+      height: 100%;
+      animation: birdGentleBob 2.9s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    .bird-live img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+      transition: transform 240ms var(--ease);
+    }
+
+    .bird-live:hover img {
+      transform: scale(1.1) rotate(-6deg);
+    }
+
+    .bird-live.is-hopping img {
+      animation: birdHop 380ms var(--ease);
+    }
+
+    @keyframes birdGentleBob {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      35% { transform: translateY(-7px) rotate(3deg); }
+      70% { transform: translateY(-2px) rotate(-2deg); }
+    }
+
+    @keyframes birdHop {
+      0% { transform: scale(1) rotate(0deg); }
+      40% { transform: scale(1.14, 0.9) rotate(-8deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    /* Finale landing spacer so MoZ arrives cleanly above footer */
+    .finale-slot {
+      height: 250px;
+      margin-top: 24px;
+    }
+
+    /* Flat, honest header (no floating pill, no glass blur) */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 64px;
+      background: rgba(235, 246, 253, 0.94);
+      border-bottom: 1px solid var(--pencil);
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    .header-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      font-family: var(--font-hand);
+      font-size: 24px;
+      line-height: 1;
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-link {
+      height: 36px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      border-radius: var(--r-control);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: var(--ink);
+      background: var(--paper);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sound-btn {
+      height: 36px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: var(--r-control);
+      border: 1px solid var(--pencil);
+      background: var(--paper);
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+    }
+
+    .sound-btn:hover {
+      color: var(--ink);
+      border-color: var(--pencil-strong);
+    }
+
+    .sound-btn[aria-pressed="true"] {
+      color: var(--accent);
+      border-color: rgba(49, 95, 133, 0.36);
+    }
+
+    .menu-btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--r-control);
+      border: 1px solid var(--pencil);
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .icon {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .mobile-nav {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px 20px 16px;
+      background: #ebf6fd;
+      border-bottom: 1px solid var(--pencil);
+    }
+
+    .mobile-nav.open {
+      display: flex;
+    }
+
+    /* Main content sits cleanly above clouds; open sky lets clicks reach MoZ */
+    main {
+      position: relative;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    main .hero-copy,
+    main .paper-card,
+    main .section-head,
+    main .filter-tabs,
+    main a,
+    main button {
+      pointer-events: auto;
+    }
+
+    /* Buttons */
+    .btn {
+      height: 44px;
+      padding: 0 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: var(--r-control);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .btn-primary:hover {
+      background: #25303a;
+    }
+
+    .btn-secondary {
+      background: var(--paper);
+      color: var(--ink);
+      border-color: var(--pencil-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--paper-alt);
+    }
+
+    /* Single calm entrance */
+    .enter {
       opacity: 0;
-      animation: fadeIn 2s ease-in-out forwards;
+      transform: translateY(8px);
+      animation: enterUp var(--t-enter) var(--ease) forwards;
+    }
+    .enter-2 { animation-delay: 50ms; }
+    .enter-3 { animation-delay: 100ms; }
+
+    @keyframes enterUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
-    .welcome-text h1 {
-      font-family: 'My Ugly Handwriting', 'Kalam', cursive;
-      font-weight: 700;
-      font-size: 4rem;
+    /* Hero: open sky with real MoZ & purple bird living in it */
+    .hero {
+      min-height: calc(100vh - 64px);
+      display: flex;
+      align-items: center;
+      padding: 64px 0 80px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 48px;
+      align-items: center;
+    }
+
+    .hero-copy {
+      max-width: 520px;
+      background: rgba(235, 246, 253, 0.72);
+      border: 1px solid var(--pencil);
+      border-radius: var(--r-card);
+      padding: 36px;
+    }
+
+    .hero-title {
+      font-family: var(--font-hand);
+      font-weight: 400;
+      font-size: clamp(44px, 6vw, 68px);
+      line-height: 1.04;
+      letter-spacing: 0;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+
+    .hero-sub {
+      font-size: 17px;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+      margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hero-hint {
+      margin-top: 20px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Hero sky slot styled directly above */
+
+    /* Sections */
+    .section {
+      padding: 88px 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-family: var(--font-hand);
+      font-weight: 400;
+      font-size: clamp(32px, 4.4vw, 44px);
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    .section-desc {
+      font-size: 15px;
+      color: var(--ink-secondary);
+      margin-top: 8px;
+      max-width: 480px;
+    }
+
+    /* Crisp paper card (no blur, no glow) */
+    .paper-card {
+      background: var(--paper);
+      border: 1px solid var(--pencil);
+      border-radius: var(--r-card);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Filter tabs */
+    .filter-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: var(--r-control);
+      background: var(--paper-alt);
+      border: 1px solid var(--pencil);
+    }
+
+    .filter-btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 6px;
+      border: 0;
+      background: transparent;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+    }
+
+    .filter-btn:hover {
+      color: var(--ink);
+    }
+
+    .filter-btn.active {
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Projects grid: Featured split + 3-col row */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .project-card {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .project-card:hover {
+      border-color: var(--pencil-strong);
+    }
+
+    .project-card:active {
+      transform: scale(0.99);
+    }
+
+    .project-card.featured {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: center;
+    }
+
+    .project-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: var(--r-inner);
+      background: var(--paper-alt);
+      border: 1px solid var(--pencil);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .project-thumb.is-cloud {
+      background-color: var(--sky-base);
+      background-image: url('2.png');
+      background-size: cover;
+      background-position: center;
+    }
+
+    .project-thumb img {
+      max-width: 72%;
+      max-height: 78%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .project-thumb svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .project-body {
+      padding: 4px 8px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .project-card.featured .project-body {
+      padding: 8px 16px 8px 0;
+      gap: 12px;
+    }
+
+    .project-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .project-title {
+      font-family: var(--font-hand);
+      font-weight: 400;
+      font-size: 26px;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .project-card.featured .project-title {
+      font-size: 34px;
+    }
+
+    .project-summary {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+      flex: 1;
+    }
+
+    .project-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--pencil);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .project-open {
+      color: var(--accent);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* About */
+    .about-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .about-card {
+      padding: 32px;
+    }
+
+    .about-card p {
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--ink-secondary);
+      margin-bottom: 16px;
+      max-width: 60ch;
+    }
+
+    .skills-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin: 24px 0 12px;
+    }
+
+    .skills-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .skill-tag {
+      padding: 4px 10px;
+      border-radius: var(--r-tag);
+      background: var(--paper-alt);
+      border: 1px solid var(--pencil);
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .stats-card {
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .stat-item {
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--pencil);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-item:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .stat-figure {
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    /* Journey */
+    .timeline-card {
+      padding: 8px 32px;
+    }
+
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 160px 240px minmax(0, 1fr);
+      gap: 24px;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--pencil);
+      align-items: baseline;
+    }
+
+    .timeline-row:last-child {
+      border-bottom: 0;
+    }
+
+    .timeline-period {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timeline-role {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .timeline-org {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .timeline-desc {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+    }
+
+    /* Contact */
+    .section--contact {
+      padding-bottom: 40px;
+    }
+
+    .contact-card {
+      padding: 40px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      gap: 32px;
+      align-items: center;
+    }
+
+    .contact-title {
+      font-family: var(--font-hand);
+      font-weight: 400;
+      font-size: clamp(30px, 4vw, 40px);
+      line-height: 1.1;
+      margin-bottom: 12px;
+    }
+
+    .contact-sub {
+      font-size: 15px;
+      color: var(--ink-secondary);
+      max-width: 44ch;
+    }
+
+    .contact-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .contact-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .social-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .social-row a {
+      color: inherit;
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+    }
+
+    .social-row a:hover {
+      color: var(--ink);
+      border-bottom-color: var(--ink);
+    }
+
+    /* Footer */
+    .site-footer {
+      position: relative;
+      z-index: 10;
+      padding: 32px 0 48px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-top: 24px;
+      border-top: 1px solid var(--pencil);
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .footer-brand {
+      font-family: var(--font-hand);
+      font-size: 20px;
+      color: var(--ink);
+    }
+
+    .footer-mono {
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(51, 65, 78, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--t-med) var(--ease);
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 600px;
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+      background: var(--paper);
+      border: 1px solid var(--pencil-strong);
+      border-radius: var(--r-card);
+      padding: 20px;
+      position: relative;
+      box-shadow: 0 16px 40px rgba(51, 65, 78, 0.16);
+      transform: translateY(8px);
+      transition: transform var(--t-med) var(--ease);
+    }
+
+    .modal-backdrop.open .modal-panel {
+      transform: translateY(0);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--r-control);
+      border: 1px solid var(--pencil);
+      background: var(--paper);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      background: var(--paper-alt);
+    }
+
+    .modal-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--r-inner);
+      background: var(--paper-alt);
+      border: 1px solid var(--pencil);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       margin-bottom: 20px;
-      letter-spacing: 2px;
     }
 
-    .welcome-text p {
-      font-family: 'My Ugly Handwriting', 'Kalam', cursive;
-      font-weight: 200;
+    .modal-thumb.is-cloud {
+      background-color: var(--sky-base);
+      background-image: url('2.png');
+      background-size: cover;
+      background-position: center;
+    }
+
+    .modal-thumb img {
+      max-width: 72%;
+      max-height: 78%;
+      object-fit: contain;
+    }
+
+    .modal-thumb svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .modal-meta {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+
+    .modal-title {
+      font-family: var(--font-hand);
+      font-weight: 400;
+      font-size: 32px;
+      line-height: 1.1;
+      margin-bottom: 12px;
+    }
+
+    .modal-desc {
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--ink-secondary);
       margin-bottom: 20px;
-      letter-spacing: 2px;
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
+    .modal-specs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      padding: 16px 0;
+      border-top: 1px solid var(--pencil);
+      border-bottom: 1px solid var(--pencil);
+      margin-bottom: 20px;
+      font-size: 13px;
     }
 
-    .welcome-text.hidden {
-      animation: fadeOut 1s ease-out forwards;
+    .modal-specs dt {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
     }
 
-    @keyframes fadeOut {
-      from { opacity: 1; }
-      to { opacity: 0; }
+    .modal-specs dd {
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
     }
 
-    @media (max-width: 768px) {
-      
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
 
-      .animated-element {
-        width: 400px;
-        height: 400px;
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translate(-50%, 8px);
+      background: var(--ink);
+      color: var(--paper);
+      padding: 10px 16px;
+      border-radius: var(--r-control);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(51, 65, 78, 0.16);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 90;
+      transition: opacity var(--t-med) var(--ease), transform var(--t-med) var(--ease);
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .hero {
+        min-height: auto;
+        padding: 48px 0 64px;
       }
 
-      .bird-element {
-        width: 120px;
-        height: 120px;
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+
+      .hero-copy {
+        max-width: 100%;
+      }
+
+      .hero-sky-slot {
+        min-height: 300px;
+      }
+
+      .project-card.featured,
+      .about-grid,
+      .contact-card {
+        grid-template-columns: 1fr;
+      }
+
+      .project-card.featured .project-body {
+        padding: 4px 8px 8px;
+      }
+
+      .projects-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .timeline-row {
+        grid-template-columns: 140px minmax(0, 1fr);
+        gap: 16px;
+      }
+
+      .timeline-desc {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .wrap {
+        padding: 0 20px;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .menu-btn {
+        display: inline-flex;
+      }
+
+      .sound-text {
+        display: none;
+      }
+
+      .section {
+        padding: 64px 0;
+      }
+
+      .hero-copy,
+      .about-card,
+      .stats-card,
+      .contact-card {
+        padding: 24px;
+      }
+
+      .timeline-card {
+        padding: 4px 20px;
+      }
+
+      .timeline-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .projects-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .modal-specs {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .enter {
+        opacity: 1;
+        transform: none;
+        animation: none;
+      }
+      * {
+        transition-duration: 0.01ms !important;
       }
     }
   </style>
 </head>
 <body>
-  <div class="background-image"></div>
-  <div class="welcome-text" id="welcomeText">
-    <h1>Welcome to MoZ Land</h1>
-    <p>click and scroll</p>
+  <!-- Full-bleed hand-drawn clouds -->
+  <div class="cloud-world" aria-hidden="true">
+    <div class="cloud-band cloud-band--top" id="cloudTop"></div>
+    <div class="cloud-band cloud-band--alt" id="cloudAlt"></div>
   </div>
 
-  <div class="container">
-    <div class="section"><div class="section-image section1-image"></div></div>
-    <div class="section"><div class="section-image section2-image"></div></div>
-    <div class="section"><div class="section-image section3-image"></div></div>
+  <!-- Single living MoZ & Purple Bird gliding smoothly through the sky -->
+  <div class="living-sky-stage">
+    <button type="button" class="moz-live" id="mozLive" aria-label="MoZ — click for a short note">
+      <span class="moz-live-float">
+        <img src="assets/moz.png" alt="Hand-drawn MoZ banana character in a white robe with open arms">
+      </span>
+    </button>
+    <button type="button" class="bird-live" id="birdLive" aria-label="Purple bird — click to move it">
+      <span class="bird-live-float">
+        <img src="assets/bird.png" alt="Fluffy purple hand-drawn bird">
+      </span>
+    </button>
   </div>
 
-  <div class="animated-element" id="animatedElement"></div>
-  <div class="bird-element" id="birdElement"></div>
-  <div class="scroll-indicator">⬇</div>
+  <!-- Flat Header -->
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top">MoZ Land</a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a class="nav-link" href="#work">Work</a>
+        <a class="nav-link" href="#about">About</a>
+        <a class="nav-link" href="#journey">Journey</a>
+        <a class="nav-link" href="#contact">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="sound-btn" id="audioToggle" aria-label="Toggle ambient music" aria-pressed="false">
+          <svg class="icon" id="soundIcon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <path d="M23 9l-6 6"></path>
+            <path d="M17 9l6 6"></path>
+          </svg>
+          <span class="sound-text" id="audioLabel">Sound off</span>
+        </button>
+
+        <button type="button" class="menu-btn" id="menuBtn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobileNav">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h16"></path>
+            <path d="M4 12h16"></path>
+            <path d="M4 17h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+    <a class="nav-link" href="#work">Work</a>
+    <a class="nav-link" href="#about">About</a>
+    <a class="nav-link" href="#journey">Journey</a>
+    <a class="nav-link" href="#contact">Contact</a>
+  </nav>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy enter">
+          <h1 class="hero-title">MoZ Land</h1>
+          <p class="hero-sub">
+            Hand-drawn interfaces, interactive web work, and small browser experiments built by a creative developer and illustrator.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#work">View work</a>
+            <a class="btn btn-secondary" href="#contact">Contact</a>
+          </div>
+          <p class="hero-hint" id="heroHint">Click MoZ or the purple bird, then scroll.</p>
+        </div>
+        <div class="hero-sky-slot" id="heroSkySlot" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- Selected Work -->
+    <section class="section" id="work">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Selected work</h2>
+            <p class="section-desc">Interactive web experiments, product interfaces, and design systems.</p>
+          </div>
+          <div class="filter-tabs" role="tablist" aria-label="Filter projects">
+            <button type="button" class="filter-btn active" data-filter="all" role="tab" aria-selected="true">All</button>
+            <button type="button" class="filter-btn" data-filter="web" role="tab" aria-selected="false">Web</button>
+            <button type="button" class="filter-btn" data-filter="design" role="tab" aria-selected="false">Design</button>
+            <button type="button" class="filter-btn" data-filter="creative" role="tab" aria-selected="false">Creative</button>
+          </div>
+        </div>
+
+        <div class="projects-grid" id="projectsGrid"></div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section class="section" id="about">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 class="section-title">About</h2>
+        </div>
+
+        <div class="about-grid">
+          <div class="paper-card about-card">
+            <p>
+              I build web interfaces that carry their own character instead of looking like another generic template. My work sits between frontend engineering, interface design, and hand-drawn illustration.
+            </p>
+            <p>
+              I care about clear spacing, readable type, quiet audio, and small interactions that make people pause and smile.
+            </p>
+            <div class="skills-label">Tools and focus</div>
+            <div class="skills-list">
+              <span class="skill-tag">HTML and CSS</span>
+              <span class="skill-tag">JavaScript and TypeScript</span>
+              <span class="skill-tag">React</span>
+              <span class="skill-tag">Interface design</span>
+              <span class="skill-tag">Web Audio API</span>
+              <span class="skill-tag">Hand-drawn art</span>
+            </div>
+          </div>
+
+          <aside class="paper-card stats-card" aria-label="Highlights">
+            <div class="stat-item">
+              <span class="stat-figure">24</span>
+              <span class="stat-label">Shipped web projects</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-figure">4</span>
+              <span class="stat-label">Years building on the web</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-figure">2020</span>
+              <span class="stat-label">First interactive sketch published</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Journey -->
+    <section class="section" id="journey">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 class="section-title">Journey</h2>
+        </div>
+
+        <div class="paper-card timeline-card">
+          <article class="timeline-row">
+            <div class="timeline-period">2024 to present</div>
+            <div>
+              <h3 class="timeline-role">Independent creative developer</h3>
+              <p class="timeline-org">MoZ Land Studio</p>
+            </div>
+            <p class="timeline-desc">Designing and building custom portfolio sites, interactive stories, and frontend prototypes for founders and artists.</p>
+          </article>
+
+          <article class="timeline-row">
+            <div class="timeline-period">2022 to 2024</div>
+            <div>
+              <h3 class="timeline-role">Frontend and UI designer</h3>
+              <p class="timeline-org">Remote product team</p>
+            </div>
+            <p class="timeline-desc">Maintained component libraries, improved keyboard accessibility, and shipped responsive web apps with clear motion rules.</p>
+          </article>
+
+          <article class="timeline-row">
+            <div class="timeline-period">2020 to 2022</div>
+            <div>
+              <h3 class="timeline-role">Illustrator and web learner</h3>
+              <p class="timeline-org">Independent practice</p>
+            </div>
+            <p class="timeline-desc">Paired hand-drawn character sketches with HTML, CSS, and small audio experiments in the browser.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="section section--contact" id="contact">
+      <div class="wrap">
+        <div class="paper-card contact-card">
+          <div>
+            <h2 class="contact-title">Say hello</h2>
+            <p class="contact-sub">Available for select freelance sites, product interfaces, and interactive experiments.</p>
+          </div>
+          <div class="contact-right">
+            <div class="contact-buttons">
+              <button type="button" class="btn btn-primary" id="copyEmailBtn">Copy email</button>
+              <a class="btn btn-secondary" href="mailto:hello@mozland.dev">Send email</a>
+            </div>
+            <div class="social-row">
+              <a href="https://github.com/11linear11" target="_blank" rel="noopener noreferrer">GitHub</a>
+              <a href="https://x.com" target="_blank" rel="noopener noreferrer">X</a>
+              <a href="https://dribbble.com" target="_blank" rel="noopener noreferrer">Dribbble</a>
+              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="finale-slot" id="finaleSlot" aria-hidden="true"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span class="footer-brand">MoZ Land</span>
+      <span class="footer-mono">hello@mozland.dev</span>
+    </div>
+  </footer>
+
+  <!-- Project Detail Modal -->
+  <div class="modal-backdrop" id="projectModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-panel">
+      <button type="button" class="modal-close" id="modalClose" aria-label="Close project details">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18 6L6 18"></path>
+          <path d="M6 6l12 12"></path>
+        </svg>
+      </button>
+      <div class="modal-thumb" id="modalThumb"></div>
+      <div class="modal-meta" id="modalCategory"></div>
+      <h3 class="modal-title" id="modalTitle"></h3>
+      <p class="modal-desc" id="modalDesc"></p>
+      <dl class="modal-specs">
+        <div><dt>Year</dt><dd id="modalYear"></dd></div>
+        <div><dt>Role</dt><dd id="modalRole"></dd></div>
+        <div><dt>Stack</dt><dd id="modalStack"></dd></div>
+      </dl>
+      <div class="modal-actions">
+        <a class="btn btn-primary" id="modalLive" href="#" target="_blank" rel="noopener noreferrer">Open project</a>
+        <a class="btn btn-secondary" id="modalSource" href="#" target="_blank" rel="noopener noreferrer">Source</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <audio id="backgroundMusic" loop preload="auto">
     <source src="mu2.mp3" type="audio/mpeg">
-    مرورگر شما از پخش صوت پشتیبانی نمی‌کند.
+    <span lang="fa" dir="rtl">مرورگر شما از پخش صوت پشتیبانی نمی‌کند.</span>
   </audio>
 
   <script>
-    const animatedElement = document.getElementById('animatedElement');
-    const birdElement = document.getElementById('birdElement');
-    const welcomeText = document.getElementById('welcomeText');
-    const backgroundMusic = document.getElementById('backgroundMusic');
-    let hasScrolled = false;
+    (() => {
+      // Edit your own portfolio data here
+      const PORTFOLIO_EMAIL = 'hello@mozland.dev';
 
-    let birdY = -200;
-    let targetY = -200;
-    const birdSpeed = 0.05;
+      const PROJECTS = [
+        {
+          id: 'moz-land',
+          title: 'MoZ Land',
+          category: 'Creative',
+          filterKey: 'creative',
+          year: '2026',
+          role: 'Design, illustration, code',
+          stack: 'HTML, CSS, JS, Web Audio',
+          summary: 'The hand-drawn sky world starring MoZ and the purple bird, with ambient music and quiet click interactions.',
+          description: 'Built from original hand-drawn artwork and the custom MHW.otf handwriting font. Transparent sprites were trimmed down from 1920x1080 canvases for crisp sizing and accurate hitboxes.',
+          liveUrl: '#top',
+          sourceUrl: 'https://github.com/11linear11/moz-page',
+          thumbClass: 'is-cloud',
+          thumbImg: 'assets/moz.png',
+          featured: true
+        },
+        {
+          id: 'purple-bird-radio',
+          title: 'Purple Bird Radio',
+          category: 'Creative',
+          filterKey: 'creative',
+          year: '2025',
+          role: 'Audio and interface',
+          stack: 'Web Audio API, JS',
+          summary: 'Client-side ambient mixer blending soft rain, wind, and subtle bird tones.',
+          description: 'Every layer runs directly in the browser without external streaming dependencies, framed in calm sky-paper controls.',
+          liveUrl: '#contact',
+          sourceUrl: 'https://github.com/11linear11',
+          thumbClass: 'is-cloud',
+          thumbImg: 'assets/bird.png'
+        },
+        {
+          id: 'cloud-notes',
+          title: 'Cloud Notes',
+          category: 'Web',
+          filterKey: 'web',
+          year: '2025',
+          role: 'Frontend and UX',
+          stack: 'React, TypeScript',
+          summary: 'Minimal offline-first journaling app with instant keyboard search.',
+          description: 'Prioritizes reading comfort, predictable keyboard shortcuts, and fast local persistence with clean semantic markup.',
+          liveUrl: '#contact',
+          sourceUrl: 'https://github.com/11linear11',
+          thumbClass: '',
+          thumbSvg: `<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg"><rect x="48" y="34" width="304" height="182" rx="10" fill="#fcfefe" stroke="#33414e" stroke-opacity="0.2" stroke-width="1.5"/><rect x="74" y="64" width="112" height="12" rx="4" fill="#315f85" fill-opacity="0.24"/><rect x="74" y="92" width="248" height="8" rx="4" fill="#33414e" fill-opacity="0.12"/><rect x="74" y="112" width="220" height="8" rx="4" fill="#33414e" fill-opacity="0.12"/><rect x="74" y="132" width="168" height="8" rx="4" fill="#33414e" fill-opacity="0.12"/><line x1="74" y1="164" x2="326" y2="164" stroke="#33414e" stroke-opacity="0.1" stroke-width="1.5"/><rect x="74" y="180" width="68" height="10" rx="4" fill="#33414e" fill-opacity="0.08"/></svg>`
+        },
+        {
+          id: 'sketchbook-ui',
+          title: 'Sketchbook UI',
+          category: 'Design',
+          filterKey: 'design',
+          year: '2024',
+          role: 'Design system',
+          stack: 'Figma, CSS tokens',
+          summary: 'Flat paper cards, clean ink hairlines, and accessible controls for personal sites.',
+          description: 'Built to keep personality front and center without cluttering interfaces with glows, gradients, or extra chrome.',
+          liveUrl: '#contact',
+          sourceUrl: 'https://github.com/11linear11',
+          thumbClass: '',
+          thumbSvg: `<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg"><rect x="48" y="42" width="144" height="76" rx="10" fill="#fcfefe" stroke="#33414e" stroke-opacity="0.2" stroke-width="1.5"/><rect x="208" y="42" width="144" height="76" rx="10" fill="#cfe8f8" stroke="#315f85" stroke-opacity="0.32" stroke-width="1.5"/><rect x="48" y="134" width="304" height="72" rx="10" fill="#33414e"/><rect x="72" y="164" width="118" height="12" rx="4" fill="#fcfefe" fill-opacity="0.9"/><rect x="292" y="156" width="36" height="28" rx="6" fill="#315f85"/></svg>`
+        }
+      ];
 
-    function updateBirdPosition() {
-      birdY += (targetY - birdY) * birdSpeed;
-      birdElement.style.top = birdY + 'px';
-      birdElement.style.left = (window.innerWidth / 2 + 40) + 'px'; // فاصله افقی کمتر شد (از 80 به 40)
-      requestAnimationFrame(updateBirdPosition);
-    }
-    updateBirdPosition();
+      const MOZ_NOTES = [
+        'May your potassium stay strong.',
+        'Peace, clouds, and calm code.',
+        'The purple bird approves of this scroll.',
+        'Click the bird to move it around.'
+      ];
+      let noteIndex = 0;
 
-    window.addEventListener('load', () => {
-      backgroundMusic.play().catch(() => {
-        document.addEventListener('click', () => backgroundMusic.play(), { once: true });
-      });
-    });
+      const BIRD_PERCHES = [
+        { x: 0.38, y: -0.42 },
+        { x: -0.38, y: -0.40 },
+        { x: 0.50, y: -0.18 },
+        { x: -0.48, y: -0.16 }
+      ];
+      let perchIndex = 0;
 
-    window.addEventListener('scroll', () => {
-      const scrolled = window.pageYOffset;
-      const rate = scrolled * -0.5;
-      document.querySelector('.background-image').style.transform = `translateY(${rate}px)`;
+      const mozLive = document.getElementById('mozLive');
+      const birdLive = document.getElementById('birdLive');
+      const heroSkySlot = document.getElementById('heroSkySlot');
+      const finaleSlot = document.getElementById('finaleSlot');
+      const cloudTop = document.getElementById('cloudTop');
+      const cloudAlt = document.getElementById('cloudAlt');
+      const heroHint = document.getElementById('heroHint');
+      const projectsGrid = document.getElementById('projectsGrid');
+      const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
+      const modal = document.getElementById('projectModal');
+      const modalClose = document.getElementById('modalClose');
+      const audioToggle = document.getElementById('audioToggle');
+      const audioLabel = document.getElementById('audioLabel');
+      const soundIcon = document.getElementById('soundIcon');
+      const backgroundMusic = document.getElementById('backgroundMusic');
+      const copyEmailBtn = document.getElementById('copyEmailBtn');
+      const toast = document.getElementById('toast');
+      const menuBtn = document.getElementById('menuBtn');
+      const mobileNav = document.getElementById('mobileNav');
+      const navLinks = Array.from(document.querySelectorAll('.nav-links .nav-link'));
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      if (scrolled > 100 && !welcomeText.classList.contains('hidden')) {
-        welcomeText.classList.add('hidden');
+      let toastTimer = null;
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('visible'), 2300);
       }
 
-      const windowHeight = window.innerHeight;
-      const documentHeight = document.documentElement.scrollHeight;
-      const scrollPercent = scrolled / (documentHeight - windowHeight);
+      // Render projects
+      function thumbMarkup(p) {
+        if (p.thumbImg) return `<img src="${p.thumbImg}" alt="${p.title} artwork">`;
+        return p.thumbSvg || '';
+      }
 
-      if (scrollPercent > 0.15) {
-        const fadeInProgress = Math.min((scrollPercent - 0.15) / 0.1, 1);
-        animatedElement.style.opacity = fadeInProgress;
+      function renderProjects(filter = 'all') {
+        const list = filter === 'all' ? PROJECTS : PROJECTS.filter((p) => p.filterKey === filter);
+        projectsGrid.innerHTML = '';
+        list.forEach((p) => {
+          const isFeatured = filter === 'all' && p.featured;
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = `paper-card project-card${isFeatured ? ' featured' : ''}`;
+          card.innerHTML = `
+            <div class="project-thumb ${p.thumbClass}">
+              ${thumbMarkup(p)}
+            </div>
+            <div class="project-body">
+              <div class="project-meta">
+                <span>${p.category}</span>
+                <span>${p.year}</span>
+              </div>
+              <h3 class="project-title">${p.title}</h3>
+              <p class="project-summary">${p.summary}</p>
+              <div class="project-footer">
+                <span>${p.stack.split(',')[0].trim()}</span>
+                <span class="project-open">
+                  Details
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;">
+                    <path d="M5 12h14"></path>
+                    <path d="M13 6l6 6-6 6"></path>
+                  </svg>
+                </span>
+              </div>
+            </div>
+          `;
+          card.addEventListener('click', () => openModal(p));
+          projectsGrid.appendChild(card);
+        });
+      }
+      renderProjects();
 
-        const elementTop = -300 + (scrollPercent - 0.15) * 900;
-        const finalElementTop = Math.min(elementTop, windowHeight - 300);
-        animatedElement.style.top = finalElementTop + 'px';
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          filterBtns.forEach((b) => {
+            b.classList.toggle('active', b === btn);
+            b.setAttribute('aria-selected', String(b === btn));
+          });
+          renderProjects(btn.dataset.filter);
+        });
+      });
 
-        if (!hasScrolled && scrollPercent > 0.6) {
-          hasScrolled = true;
-          document.querySelector('.scroll-indicator').style.opacity = '0';
+      // Modal
+      function openModal(p) {
+        const thumb = document.getElementById('modalThumb');
+        thumb.className = `modal-thumb ${p.thumbClass}`;
+        thumb.innerHTML = thumbMarkup(p);
+        document.getElementById('modalCategory').textContent = `${p.category} · ${p.year}`;
+        document.getElementById('modalTitle').textContent = p.title;
+        document.getElementById('modalDesc').textContent = p.description;
+        document.getElementById('modalYear').textContent = p.year;
+        document.getElementById('modalRole').textContent = p.role;
+        document.getElementById('modalStack').textContent = p.stack;
+        document.getElementById('modalLive').href = p.liveUrl;
+        document.getElementById('modalSource').href = p.sourceUrl;
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal() {
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      }
+
+      modalClose.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+      });
+
+      // Audio controls
+      let isAudioPlaying = false;
+      let audioCtx = null;
+
+      function setAudioUI(playing) {
+        isAudioPlaying = playing;
+        audioToggle.setAttribute('aria-pressed', String(playing));
+        audioLabel.textContent = playing ? 'Sound on' : 'Sound off';
+        soundIcon.innerHTML = playing
+          ? '<path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>'
+          : '<path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M23 9l-6 6"></path><path d="M17 9l6 6"></path>';
+      }
+
+      function tryPlayMusic() {
+        backgroundMusic.volume = 0.4;
+        return backgroundMusic.play()
+          .then(() => { setAudioUI(true); return true; })
+          .catch(() => { setAudioUI(false); return false; });
+      }
+
+      audioToggle.addEventListener('click', () => {
+        if (backgroundMusic.paused) tryPlayMusic();
+        else { backgroundMusic.pause(); setAudioUI(false); }
+      });
+
+      function playChirp() {
+        if (!isAudioPlaying) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(640, now);
+          osc.frequency.exponentialRampToValueAtTime(980, now + 0.08);
+          osc.frequency.exponentialRampToValueAtTime(820, now + 0.15);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.06, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        } catch (_) {}
+      }
+
+      // Continuous silky scroll-linked animation with damped spring/lerp
+      let mozX = 0, mozY = 0, mozScale = 1, mozTilt = 0, mozOpacity = 1;
+      let birdX = 0, birdY = 0, birdScale = 1, birdOpacity = 1;
+      let targetMozX = 0, targetMozY = 0, targetMozScale = 1, targetMozTilt = 0, targetMozOpacity = 1;
+      let lastScrollY = window.scrollY || 0;
+      let scrollVel = 0;
+
+      function smoothstep(edge0, edge1, x) {
+        const t = Math.min(Math.max((x - edge0) / (edge1 - edge0), 0), 1);
+        return t * t * (3 - 2 * t);
+      }
+
+      function computeTargets() {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const scrollY = window.scrollY || 0;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+        const p = Math.min(Math.max(scrollY / maxScroll, 0), 1);
+        const wide = vw >= 960;
+
+        // Track scroll velocity for subtle organic banking tilt
+        scrollVel += ((scrollY - lastScrollY) - scrollVel) * 0.2;
+        lastScrollY = scrollY;
+        const clampedTilt = Math.max(-5, Math.min(5, scrollVel * 0.08));
+
+        // Hero anchor (real rect in open sky right column)
+        const hRect = heroSkySlot.getBoundingClientRect();
+        const heroX = (hRect.left + hRect.width / 2) - vw / 2;
+        const heroY = (hRect.top + hRect.height / 2) - vh / 2;
+
+        // Finale anchor (real rect centered in open sky above footer)
+        const fRect = finaleSlot.getBoundingClientRect();
+        const finaleX = (fRect.left + fRect.width / 2) - vw / 2;
+        const finaleY = (fRect.top + fRect.height / 2) - vh / 2 - 12;
+
+        // Smooth cloud parallax
+        if (!prefersReducedMotion) {
+          cloudTop.style.transform = `translate3d(0, ${(-p * 65).toFixed(1)}px, 0)`;
+          cloudAlt.style.transform = `translate3d(0, ${(-p * 40).toFixed(1)}px, 0) scaleX(-1)`;
         }
 
-        birdElement.style.opacity = fadeInProgress;
-        targetY = finalElementTop - 30; // فاصله عمودی کمتر شد (از 60 به 30)
-      } else {
-        animatedElement.style.opacity = '0';
-        birdElement.style.opacity = '0';
-      }
-    });
+        // Continuous path:
+        // Phase A (0 -> 0.25): smoothly glides from Hero right slot into gentle right-edge flight
+        // Phase B (0.25 -> 0.78): drifts along a soft sinusoidal curve down the right sky
+        // Phase C (0.78 -> 1.0): gracefully arcs to center open sky right above the footer
+        const tOut = smoothstep(0.0, 0.24, p);
+        const tEnd = smoothstep(0.76, 0.96, p);
 
-    setTimeout(() => {
-      if (!hasScrolled) {
-        document.querySelector('.scroll-indicator').style.opacity = '0.5';
+        const cruiseX = wide ? vw * 0.42 : vw * 0.34;
+        const cruiseY = Math.sin(p * Math.PI * 2.2) * (vh * 0.08) + vh * 0.14;
+        const cruiseScale = wide ? 0.62 : 0.48;
+        const cruiseOpacity = wide ? 0.85 : 0.45;
+
+        // Blend Hero -> Cruise -> Finale continuously (zero jumps!)
+        const midX = heroX + (cruiseX - heroX) * tOut;
+        const midY = heroY + (cruiseY - heroY) * tOut;
+        const midScale = (wide ? 1.02 : 0.86) + (cruiseScale - (wide ? 1.02 : 0.86)) * tOut;
+        const midOpacity = 1 + (cruiseOpacity - 1) * tOut;
+
+        targetMozX = midX + (finaleX - midX) * tEnd;
+        targetMozY = midY + (finaleY - midY) * tEnd;
+        targetMozScale = midScale + ((wide ? 0.68 : 0.60) - midScale) * tEnd;
+        targetMozOpacity = midOpacity + (1 - midOpacity) * tEnd;
+        targetMozTilt = prefersReducedMotion ? 0 : clampedTilt;
       }
-    }, 5000);
+
+      function tick() {
+        computeTargets();
+        const kMoz = prefersReducedMotion ? 1 : 0.11;
+        const kBird = prefersReducedMotion ? 1 : 0.075; // Bird playfully lags slightly behind!
+
+        mozX += (targetMozX - mozX) * kMoz;
+        mozY += (targetMozY - mozY) * kMoz;
+        mozScale += (targetMozScale - mozScale) * kMoz;
+        mozTilt += (targetMozTilt - mozTilt) * 0.14;
+        mozOpacity += (targetMozOpacity - mozOpacity) * 0.12;
+
+        mozLive.style.opacity = mozOpacity.toFixed(3);
+        mozLive.style.transform = `translate3d(calc(-50% + ${mozX.toFixed(1)}px), calc(-50% + ${mozY.toFixed(1)}px), 0) scale(${mozScale.toFixed(3)}) rotate(${mozTilt.toFixed(2)}deg)`;
+
+        const mw = (mozLive.offsetWidth || 280) * mozScale;
+        const mh = (mozLive.offsetHeight || 300) * mozScale;
+        const perch = BIRD_PERCHES[perchIndex];
+        const tBirdX = mozX + mw * perch.x;
+        const tBirdY = mozY + mh * perch.y;
+
+        birdX += (tBirdX - birdX) * kBird;
+        birdY += (tBirdY - birdY) * kBird;
+        birdScale += (mozScale - birdScale) * kBird;
+        birdOpacity += (mozOpacity - birdOpacity) * 0.12;
+
+        birdLive.style.opacity = birdOpacity.toFixed(3);
+        birdLive.style.transform = `translate3d(calc(-50% + ${birdX.toFixed(1)}px), calc(-50% + ${birdY.toFixed(1)}px), 0) scale(${birdScale.toFixed(3)})`;
+
+        requestAnimationFrame(tick);
+      }
+
+      // Snap initial position cleanly on first load
+      computeTargets();
+      mozX = targetMozX; mozY = targetMozY; mozScale = targetMozScale; mozOpacity = targetMozOpacity;
+      const initPerch = BIRD_PERCHES[perchIndex];
+      birdX = mozX + (mozLive.offsetWidth || 280) * mozScale * initPerch.x;
+      birdY = mozY + (mozLive.offsetHeight || 300) * mozScale * initPerch.y;
+      birdScale = mozScale;
+      requestAnimationFrame(tick);
+
+      mozLive.addEventListener('click', () => {
+        mozLive.classList.remove('is-blessing');
+        void mozLive.offsetWidth;
+        mozLive.classList.add('is-blessing');
+        const note = MOZ_NOTES[noteIndex % MOZ_NOTES.length];
+        noteIndex += 1;
+        heroHint.textContent = note;
+        showToast(note);
+      });
+
+      birdLive.addEventListener('click', (e) => {
+        e.stopPropagation();
+        birdLive.classList.remove('is-hopping');
+        void birdLive.offsetWidth;
+        birdLive.classList.add('is-hopping');
+        perchIndex = (perchIndex + 1) % BIRD_PERCHES.length;
+        playChirp();
+      });
+
+      // Copy email
+      copyEmailBtn.addEventListener('click', () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(PORTFOLIO_EMAIL)
+            .then(() => showToast(`Copied ${PORTFOLIO_EMAIL}`))
+            .catch(() => showToast(PORTFOLIO_EMAIL));
+        } else {
+          showToast(PORTFOLIO_EMAIL);
+        }
+      });
+
+      // Mobile menu
+      menuBtn.addEventListener('click', () => {
+        const open = mobileNav.classList.toggle('open');
+        menuBtn.setAttribute('aria-expanded', String(open));
+      });
+      mobileNav.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => {
+          mobileNav.classList.remove('open');
+          menuBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      // Active nav highlight
+      const sections = ['work', 'about', 'journey', 'contact'].map((id) => document.getElementById(id));
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = entry.target.id;
+            navLinks.forEach((link) => link.classList.toggle('active', link.getAttribute('href') === `#${id}`));
+          }
+        });
+      }, { rootMargin: '-30% 0px -55% 0px' });
+      sections.forEach((s) => s && observer.observe(s));
+
+      // Scroll sync no longer needed — MoZ & Bird sit naturally in document flow!
+    })();
   </script>
 </body>
 </html>
